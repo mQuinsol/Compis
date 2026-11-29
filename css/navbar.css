@@ -9,58 +9,133 @@
 }
 
 .announcement-bar {
+    position: relative;
+    isolation: isolate;
     width: 100%;
     max-width: 430px;
     margin: 0 auto;
-    background: #B94A1C;
+    background:
+        radial-gradient(circle at 15% 25%, rgba(255,220,130,.3) 2px, transparent 3px),
+        radial-gradient(circle at 85% 75%, rgba(255,220,130,.3) 2px, transparent 3px),
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,.08), transparent 65%),
+        linear-gradient(110deg, #861515, #B92B25, #861515);
     text-align: center;
-    padding: 6px 8px;
+    padding: 9px 8px 10px;
     box-sizing: border-box;
     overflow: hidden;
     container-type: inline-size;
+    border-bottom: 3px solid #E9C36B;
+    box-shadow: 0 3px 8px rgba(80, 20, 10, .2);
 }
+
+/* Acebo en las esquinas */
+
+.announcement-bar__holly {
+    position: absolute;
+    top: -2px;
+    width: 38px;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.announcement-bar__holly svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .3));
+}
+
+.announcement-bar__holly--left {
+    left: -2px;
+}
+
+.announcement-bar__holly--right {
+    right: -2px;
+    transform: scaleX(-1);
+}
+
+/* Enlace principal */
 
 .announcement-bar__link {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    justify-content: center;
+    gap: 7px;
     font-family: 'Nunito', sans-serif;
     font-size: clamp(.8rem, 3.9cqi, 1.1rem);
-    font-weight: 600;
-    letter-spacing: 0.3px;
-    color: #FFF7E6;
+    font-weight: 700;
+    letter-spacing: .3px;
+    color: #FFF3D1;
     text-decoration: none;
     white-space: nowrap;
 }
 
+/* Cápsula navideña */
+
 .announcement-bar__badge {
-    background: #111;
-    color: #FFF7E6;
-    font-weight: 800;
+    background: linear-gradient(135deg, #FFF5D9, #FFE8B5);
+    color: #982323;
+    font-weight: 900;
     text-transform: uppercase;
     font-size: .8em;
-    letter-spacing: 0.6px;
-    padding: 2px 8px;
+    letter-spacing: .5px;
+    padding: 4px 13px;
     border-radius: 999px;
+    border: 2px solid #E8C16B;
+    box-shadow:
+        0 2px 6px rgba(0, 0, 0, .2),
+        inset 0 1px 2px rgba(255, 255, 255, .9);
+}
+
+/* Fechas */
+
+.announcement-bar__text {
+    color: #FFF0C4;
+    font-weight: 700;
 }
 
 .announcement-bar__text strong {
     display: inline-block;
-    color: #FDE68A;
-    font-weight: 800;
+    color: #FFE08A;
+    font-weight: 900;
     animation: announcement-pop 5s ease-in-out infinite;
 }
 
+/* Iconos SVG dorados */
+
 .announcement-bar__icon {
-    display: inline-block;
-    animation: announcement-wiggle 2.5s ease-in-out infinite;
+    display: inline-flex;
+    color: #F9D989;
+    transform-origin: bottom center;
+    animation: announcement-wiggle 3s ease-in-out infinite;
 }
 
+.announcement-bar__icon svg {
+    width: 1.4em;
+    height: 1.4em;
+    display: block;
+    filter: drop-shadow(0 0 3px rgba(249, 217, 137, .45));
+}
+
+.announcement-bar__icon:last-child {
+    animation-delay: 1.5s;
+}
+
+/* Animaciones */
+
 @keyframes announcement-wiggle {
-    0%, 60%, 100% { transform: rotate(0); }
-    70% { transform: rotate(-12deg); }
-    80% { transform: rotate(10deg); }
-    90% { transform: rotate(-6deg); }
+    0%, 60%, 100% {
+        transform: rotate(0);
+    }
+    70% {
+        transform: rotate(-12deg);
+    }
+    80% {
+        transform: rotate(10deg);
+    }
+    90% {
+        transform: rotate(-6deg);
+    }
 }
 
 @keyframes announcement-pop {
@@ -69,13 +144,22 @@
         text-shadow: none;
     }
     86% {
-        transform: scale(1.2);
-        text-shadow: 0 0 8px rgba(253, 230, 138, .8);
+        transform: scale(1.12);
+        text-shadow: 0 0 8px rgba(255, 224, 138, .8);
     }
     92% {
-        transform: scale(.96);
+        transform: scale(.97);
     }
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .announcement-bar__icon,
+    .announcement-bar__text strong {
+        animation: none;
+    }
+}
+
+/* Accesibilidad */
 
 @media (prefers-reduced-motion: reduce) {
     .announcement-bar__icon,
