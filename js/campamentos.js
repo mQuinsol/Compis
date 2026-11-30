@@ -67,11 +67,32 @@ export function initCampamentos() {
         });
     });
 
-    const verano = document.querySelector('.camp-accordion__item[data-camp="verano"]');
-    if (verano) {
-        verano.querySelector('.camp-accordion__trigger').setAttribute('aria-expanded', 'true');
-        verano.querySelector('.camp-accordion__body').classList.add('is-open');
-    }
+    const openCamp = item => {
+        triggers.forEach(t => {
+            t.setAttribute('aria-expanded', 'false');
+            t.nextElementSibling.classList.remove('is-open');
+        });
+        item.querySelector('.camp-accordion__trigger').setAttribute('aria-expanded', 'true');
+        item.querySelector('.camp-accordion__body').classList.add('is-open');
+    };
+
+    // Abre el campamento indicado en la URL (#navidad, #verano...). Por defecto, Verano.
+    const openFromHash = () => {
+        const camp = decodeURIComponent(location.hash.slice(1));
+        const target = camp
+            ? document.querySelector(`.camp-accordion__item[data-camp="${CSS.escape(camp)}"]`)
+            : null;
+        const item = target || document.querySelector('.camp-accordion__item[data-camp="verano"]');
+        if (!item) return;
+
+        openCamp(item);
+        if (target) {
+            requestAnimationFrame(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+        }
+    };
+
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
 
     document.querySelectorAll('.camp-accordion__cta').forEach(btn => {
         btn.addEventListener('click', () => {
