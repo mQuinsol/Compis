@@ -77,7 +77,7 @@ export function initCampamentos() {
     };
 
     // Abre el campamento indicado en la URL (#navidad, #verano...). Por defecto, Verano.
-    const openFromHash = () => {
+    const openFromHash = (behavior = 'smooth') => {
         const camp = decodeURIComponent(location.hash.slice(1));
         const target = camp
             ? document.querySelector(`.camp-accordion__item[data-camp="${CSS.escape(camp)}"]`)
@@ -86,12 +86,32 @@ export function initCampamentos() {
         if (!item) return;
 
         openCamp(item);
-        if (target) {
-            requestAnimationFrame(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-        }
+        if (target) target.scrollIntoView({ behavior, block: 'start' });
     };
 
     openFromHash();
+
+    // Recoloca el scroll cuando ya han cargado fuentes e imágenes
+    if (location.hash) {
+        if (document.readyState === 'complete') {
+            openFromHash('auto');
+        } else {
+            window.addEventListener('load', () => openFromHash('auto'), { once: true });
+        }
+    }
+
+    window.addEventListener('hashchange', () => openFromHash('smooth'));
+
+    document.querySelectorAll('.camp-accordion__cta').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const imgSrc = btn.dataset.img;
+            if (imgSrc) {
+                lightboxImages = [];
+                openLightbox(imgSrc, btn.closest('.camp-accordion__item')
+                    .querySelector('.camp-accordion__name').textContent);
+            }
+        });
+    });
     window.addEventListener('hashchange', openFromHash);
 
     document.querySelectorAll('.camp-accordion__cta').forEach(btn => {

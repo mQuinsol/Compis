@@ -199,7 +199,7 @@
     border-radius: var(--card-radius);
     box-shadow: var(--shadow-card);
     overflow: hidden;
-    scroll-margin-top: 28rem;
+    scroll-margin-top: 9rem;
 }
 
 .camp-accordion__body {
