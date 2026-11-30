@@ -76,31 +76,54 @@ export function initCampamentos() {
         item.querySelector('.camp-accordion__body').classList.add('is-open');
     };
 
-    // Abre el campamento indicado en la URL (#navidad, #verano...). Por defecto, Verano.
-    const openFromHash = (behavior = 'smooth') => {
-        const camp = decodeURIComponent(location.hash.slice(1));
-        const target = camp
-            ? document.querySelector(`.camp-accordion__item[data-camp="${CSS.escape(camp)}"]`)
-            : null;
-        const item = target || document.querySelector('.camp-accordion__item[data-camp="verano"]');
-        if (!item) return;
-
-        openCamp(item);
-        if (target) target.scrollIntoView({ behavior, block: 'start' });
+     // Busca el contenedor que hace scroll (ventana o app-device)
+    const getScroller = el => {
+        let p = el.parentElement;
+        while (p && p !== document.body) {
+            const oy = getComputedStyle(p).overflowY;
+            if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight) return p;
+            p = p.parentElement;
+        }
+        return document.scrollingElement;
     };
 
-    openFromHash();
+    // Coloca la tarjeta justo debajo del header
+    const scrollToCamp = (item, behavior) => {
+        const header = document.querySelector('.site-header');
+        const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+        const rect = item.getBoundingClientRect();
 
-    // Recoloca el scroll cuando ya han cargado fuentes e imágenes
-    if (location.hash) {
-        if (document.readyState === 'complete') {
-            openFromHash('auto');
-        } else {
-            window.addEventListener('load', () => openFromHash('auto'), { once: true });
-        }
+        const toTop = rect.top - headerBottom - 12;
+        const toBottom = rect.bottom - window.innerHeight + 24;
+
+        getScroller(item).scrollBy({ top: Math.min(toTop, toBottom), behavior });
+    };
+
+    const getHashCamp = () => {
+        const camp = decodeURIComponent(location.hash.slice(1));
+        return camp
+            ? document.querySelector(`.camp-accordion__item[data-camp="${CSS.escape(camp)}"]`)
+            : null;
+    };
+
+    // Abre el campamento del hash (#navidad...) o, por defecto, Verano
+    const hashCamp = getHashCamp();
+    const initialCamp = hashCamp || document.querySelector('.camp-accordion__item[data-camp="verano"]');
+    if (initialCamp) openCamp(initialCamp);
+
+    // Un solo scroll, cuando ya ha cargado todo
+    if (hashCamp) {
+        const go = () => scrollToCamp(hashCamp, 'auto');
+        if (document.readyState === 'complete') go();
+        else window.addEventListener('load', go, { once: true });
     }
 
-    window.addEventListener('hashchange', () => openFromHash('smooth'));
+    window.addEventListener('hashchange', () => {
+        const camp = getHashCamp();
+        if (!camp) return;
+        openCamp(camp);
+        scrollToCamp(camp, 'smooth');
+    });
 
     document.querySelectorAll('.camp-accordion__cta').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -112,7 +135,6 @@ export function initCampamentos() {
             }
         });
     });
-    window.addEventListener('hashchange', openFromHash);
 
     document.querySelectorAll('.camp-accordion__cta').forEach(btn => {
         btn.addEventListener('click', () => {
